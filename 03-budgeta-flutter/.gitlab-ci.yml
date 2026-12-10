@@ -1,0 +1,45 @@
+# CI untuk aplikasi Flutter Budgeta
+# Menjalankan analisis statik dan unit test pada setiap push & merge request.
+
+image: ghcr.io/cirruslabs/flutter:stable
+
+stages:
+  - setup
+  - test
+
+variables:
+  PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+
+cache:
+  key:
+    files:
+      - pubspec.yaml
+  paths:
+    - .pub-cache/
+    - .dart_tool/
+
+before_script:
+  - flutter --version
+  - flutter pub get
+
+analyze:
+  stage: test
+  script:
+    - flutter analyze
+
+format:
+  stage: test
+  script:
+    - dart format --output=none --set-exit-if-changed .
+  allow_failure: true
+
+test:
+  stage: test
+  script:
+    - flutter test --coverage
+  coverage: '/lines\.*: \d+\.\d+\%/'
+  artifacts:
+    when: always
+    paths:
+      - coverage/lcov.info
+    expire_in: 1 week
